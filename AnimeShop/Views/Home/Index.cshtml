@@ -1,0 +1,125 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<!-- Главный баннер -->
+<section class="bg-dark text-white py-5">
+    <div class="container py-5">
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+                <span class="badge bg-primary mb-3">
+                    Добро пожаловать в AnimeShop
+                </span>
+
+                <h1 class="display-4 fw-bold mb-4">
+                    Твой мир аниме начинается здесь!
+                </h1>
+
+                <p class="lead text-white-50 mb-4">
+                    Фигурки, манга, аксессуары и одежда
+                    по любимым аниме.
+                    Найди что-то особенное для себя!
+                </p>
+
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   class="btn btn-primary btn-lg">
+                    Перейти в каталог
+                </a>
+            </div>
+
+            <div class="col-lg-4 text-center">
+                <div class="display-1">
+                    ★
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Категории -->
+<section class="container py-5">
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Категории товаров</h2>
+        <p class="text-muted">
+            Выбирай товары по своим интересам
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="display-4 mb-3">✦</div>
+                    <h5 class="fw-bold">Фигурки</h5>
+                    <p class="text-muted">
+                        Коллекционные фигурки
+                        любимых персонажей
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="display-4 mb-3">▤</div>
+                    <h5 class="fw-bold">Манга</h5>
+                    <p class="text-muted">
+                        Манга разных жанров
+                        и популярных серий
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="display-4 mb-3">♡</div>
+                    <h5 class="fw-bold">Аксессуары</h5>
+                    <p class="text-muted">
+                        Брелоки, значки,
+                        украшения и сувениры
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="display-4 mb-3">✧</div>
+                    <h5 class="fw-bold">Одежда</h5>
+                    <p class="text-muted">
+                        Футболки, худи
+                        и другой аниме-мерч
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Блок товаров -->
+<section class="container pb-5">
+
+    <div class="bg-white rounded-4 shadow-sm p-5 text-center">
+
+        <h2 class="fw-bold mb-3">
+            Популярные товары
+        </h2>
+
+        <p class="text-muted mb-0">
+            Здесь скоро появятся
+            популярные товары AnimeShop.
+        </p>
+
+    </div>
+
+</section>
