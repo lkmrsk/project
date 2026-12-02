@@ -24,4 +24,16 @@ public interface IUserService
         string email,
         string token,
         string newPassword);
+
+    Task<User> UpdateProfileAsync(
+        int userId,
+        string firstName,
+        string lastName,
+        string email,
+        string? phone);
+
+    Task DeleteAccountAsync(
+        int userId,
+        string password);
+
 }

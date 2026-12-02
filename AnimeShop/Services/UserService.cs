@@ -236,4 +236,131 @@ public class UserService : IUserService
 
         return true;
     }
+
+
+    public async Task<User> UpdateProfileAsync(
+        int userId,
+        string firstName,
+        string lastName,
+        string email,
+        string? phone)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+
+        if (user == null || !user.IsActive)
+        {
+            throw new InvalidOperationException(
+                "Пользователь не найден.");
+        }
+
+        if (string.IsNullOrWhiteSpace(firstName) ||
+            string.IsNullOrWhiteSpace(lastName) ||
+            string.IsNullOrWhiteSpace(email))
+        {
+            throw new ArgumentException(
+                "Заполните обязательные поля.");
+        }
+
+        firstName = firstName.Trim();
+        lastName = lastName.Trim();
+        email = email.Trim().ToLowerInvariant();
+
+        phone = string.IsNullOrWhiteSpace(phone)
+            ? null
+            : phone.Trim();
+
+        const string namePattern =
+            @"^[\p{L}][\p{L}\s'-]{1,49}$";
+
+        if (!Regex.IsMatch(firstName, namePattern) ||
+            !Regex.IsMatch(lastName, namePattern))
+        {
+            throw new ArgumentException(
+                "Имя и фамилия должны содержать от 2 до 50 символов.");
+        }
+
+        const string emailPattern =
+            @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
+
+        if (email.Length > 255 ||
+            !Regex.IsMatch(email, emailPattern))
+        {
+            throw new ArgumentException(
+                "Некорректный email.");
+        }
+
+        if (phone != null &&
+            !Regex.IsMatch(phone, @"^\+?[0-9()\s-]{7,20}$"))
+        {
+            throw new ArgumentException(
+                "Некорректный номер телефона.");
+        }
+
+        if (user.Email != email)
+        {
+            bool emailExists =
+                await _userRepository.EmailExistsAsync(email);
+
+            if (emailExists)
+            {
+                throw new InvalidOperationException(
+                    "Этот email уже используется.");
+            }
+        }
+
+        user.FirstName = firstName;
+        user.LastName = lastName;
+        user.Email = email;
+        user.Phone = phone;
+
+        await _userRepository.SaveChangesAsync();
+
+        return user;
+    }
+
+    public async Task DeleteAccountAsync(
+        int userId,
+        string password)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+
+        if (user == null || !user.IsActive)
+        {
+            throw new InvalidOperationException(
+                "Аккаунт не найден.");
+        }
+
+        if (string.IsNullOrEmpty(password))
+        {
+            throw new ArgumentException(
+                "Введите пароль для подтверждения.");
+        }
+
+        var passwordResult =
+            _passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                password);
+
+        if (passwordResult == PasswordVerificationResult.Failed)
+        {
+            throw new ArgumentException(
+                "Неверный пароль.");
+        }
+
+        bool hasDependencies =
+            await _userRepository.HasOrdersOrProductsAsync(userId);
+
+        if (hasDependencies)
+        {
+            throw new InvalidOperationException(
+                "Нельзя удалить аккаунт, пока с ним связаны " +
+                "заказы или товары продавца.");
+        }
+
+        await _userRepository.DeleteAsync(user);
+    }
+
+
+
 }

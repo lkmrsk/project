@@ -1,4 +1,5 @@
-﻿using AnimeShop.Models;
+﻿
+using AnimeShop.Models;
 
 namespace AnimeShop.Repositories.Interfaces;
 
@@ -13,4 +14,8 @@ public interface IUserRepository
     Task AddAsync(User user);
 
     Task SaveChangesAsync();
+
+    Task<bool> HasOrdersOrProductsAsync(int userId);
+
+    Task DeleteAsync(User user);
 }

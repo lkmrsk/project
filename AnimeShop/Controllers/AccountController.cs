@@ -202,4 +202,156 @@ public class AccountController : Controller
             return View(model);
         }
     }
+
+    // READ — просмотр профиля
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        int? userId = HttpContext.Session.GetInt32("UserId");
+
+        if (!userId.HasValue)
+            return RedirectToAction(nameof(Login));
+
+        var user = await _userService.GetByIdAsync(userId.Value);
+
+        if (user == null || !user.IsActive)
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction(nameof(Login));
+        }
+
+        var model = new ProfileViewModel
+        {
+            Id = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email,
+            Phone = user.Phone,
+            Role = user.Role.Name,
+            CreatedAt = user.CreatedAt
+        };
+
+        return View(model);
+    }
+
+    // UPDATE — форма редактирования
+    [HttpGet]
+    public async Task<IActionResult> EditProfile()
+    {
+        int? userId = HttpContext.Session.GetInt32("UserId");
+
+        if (!userId.HasValue)
+            return RedirectToAction(nameof(Login));
+
+        var user = await _userService.GetByIdAsync(userId.Value);
+
+        if (user == null || !user.IsActive)
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction(nameof(Login));
+        }
+
+        var model = new EditProfileViewModel
+        {
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email,
+            Phone = user.Phone
+        };
+
+        return View(model);
+    }
+
+    // UPDATE — сохранение изменений
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditProfile(
+        EditProfileViewModel model)
+    {
+        int? userId = HttpContext.Session.GetInt32("UserId");
+
+        if (!userId.HasValue)
+            return RedirectToAction(nameof(Login));
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        try
+        {
+            var user = await _userService.UpdateProfileAsync(
+                userId.Value,
+                model.FirstName,
+                model.LastName,
+                model.Email,
+                model.Phone);
+
+            HttpContext.Session.SetString(
+                "UserName", user.FirstName);
+
+            TempData["Success"] =
+                "Данные профиля успешно обновлены.";
+
+            return RedirectToAction(nameof(Profile));
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+        }
+
+        return View(model);
+    }
+
+    // DELETE — страница подтверждения
+    [HttpGet]
+    public IActionResult DeleteAccount()
+    {
+        if (!HttpContext.Session.GetInt32("UserId").HasValue)
+            return RedirectToAction(nameof(Login));
+
+        return View(new DeleteAccountViewModel());
+    }
+
+    // DELETE — удаление аккаунта
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteAccount(
+        DeleteAccountViewModel model)
+    {
+        int? userId = HttpContext.Session.GetInt32("UserId");
+
+        if (!userId.HasValue)
+            return RedirectToAction(nameof(Login));
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        try
+        {
+            await _userService.DeleteAccountAsync(
+                userId.Value,
+                model.Password);
+
+            HttpContext.Session.Clear();
+
+            TempData["Success"] =
+                "Ваш аккаунт успешно удалён.";
+
+            return RedirectToAction("Index", "Home");
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+        }
+
+        return View(model);
+    }
+
 }

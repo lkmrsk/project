@@ -1,0 +1,177 @@
+﻿@model AnimeShop.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Мой профиль";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+
+            <!-- Заголовок страницы -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Мой профиль</h2>
+                    <p class="text-muted mb-0">
+                        Управление личными данными аккаунта
+                    </p>
+                </div>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    На главную
+                </a>
+            </div>
+
+            <!-- Уведомление -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert">
+                    @TempData["Success"]
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Закрыть">
+                    </button>
+                </div>
+            }
+
+            <!-- Основная информация -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                        <div>
+                            <h3 class="fw-bold mb-2">
+                                @Model.FirstName @Model.LastName
+                            </h3>
+
+                            <span class="badge bg-primary">
+                                @Model.Role
+                            </span>
+                        </div>
+
+                        <a asp-controller="Account"
+                           asp-action="EditProfile"
+                           class="btn btn-primary">
+                            Редактировать
+                        </a>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <h5 class="fw-semibold mb-4">
+                        Личная информация
+                    </h5>
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4 text-muted py-2">
+                            ID пользователя
+                        </dt>
+                        <dd class="col-sm-8 py-2">
+                            @Model.Id
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted py-2">
+                            Имя
+                        </dt>
+                        <dd class="col-sm-8 py-2">
+                            @Model.FirstName
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted py-2">
+                            Фамилия
+                        </dt>
+                        <dd class="col-sm-8 py-2">
+                            @Model.LastName
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted py-2">
+                            Email
+                        </dt>
+                        <dd class="col-sm-8 py-2">
+                            @Model.Email
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted py-2">
+                            Телефон
+                        </dt>
+                        <dd class="col-sm-8 py-2">
+                            @(string.IsNullOrWhiteSpace(Model.Phone) ? "Не указан" : Model.Phone)
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted py-2">
+                            Роль
+                        </dt>
+                        <dd class="col-sm-8 py-2">
+                            @Model.Role
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted py-2">
+                            Дата регистрации
+                        </dt>
+                        <dd class="col-sm-8 py-2">
+                            @Model.CreatedAt.ToString("dd.MM.yyyy")
+                        </dd>
+
+                    </dl>
+
+                </div>
+            </div>
+
+            <!-- Безопасность аккаунта -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        Безопасность аккаунта
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        Если ты хочешь изменить пароль,
+                        воспользуйся восстановлением через
+                        электронную почту.
+                    </p>
+
+                    <a asp-controller="Account"
+                       asp-action="ForgotPassword"
+                       class="btn btn-outline-primary">
+                        Сбросить пароль
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Удаление аккаунта -->
+            <div class="card border-danger rounded-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold text-danger mb-3">
+                        Удаление аккаунта
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        Удаление аккаунта необратимо.
+                        Для подтверждения потребуется
+                        ввести текущий пароль.
+                        Если с аккаунтом связаны заказы
+                        или товары продавца, удаление
+                        пока будет недоступно.
+                    </p>
+
+                    <a asp-controller="Account"
+                       asp-action="DeleteAccount"
+                       class="btn btn-outline-danger">
+                        Удалить аккаунт
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

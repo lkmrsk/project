@@ -43,5 +43,47 @@ public class UserRepository : IUserRepository
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();
+
     }
+
+
+    public async Task<bool> HasOrdersOrProductsAsync(int userId)
+    {
+        bool hasOrders = await _context.Orders
+            .AnyAsync(o => o.UserId == userId);
+
+        bool hasProducts = await _context.Products
+            .AnyAsync(p => p.SellerId == userId);
+
+        return hasOrders || hasProducts;
+    }
+
+    public async Task DeleteAsync(User user)
+    {
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        // Удаляем позиции корзины пользователя
+        await _context.CartItems
+            .Where(c => c.UserId == user.Id)
+            .ExecuteDeleteAsync();
+
+        // Удаляем избранные товары
+        await _context.Favorites
+            .Where(f => f.UserId == user.Id)
+            .ExecuteDeleteAsync();
+
+        // Удаляем отзывы пользователя
+        await _context.Reviews
+            .Where(r => r.UserId == user.Id)
+            .ExecuteDeleteAsync();
+
+        // Удаляем сам аккаунт
+        _context.Users.Remove(user);
+
+        await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+    }
+
 }
