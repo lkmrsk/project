@@ -1,0 +1,38 @@
+@model AnimeSeries
+@using AnimeShop.ViewModels
+@{
+    ViewData["Title"] = Model.Title;
+    var products = ViewData["Products"] as IReadOnlyList<Product> ?? Array.Empty<Product>();
+}
+
+<div class="container-fluid px-3 px-xl-4 py-3 d-grid gap-3">
+    <section class="sua-panel">
+        <div class="row g-3">
+            <div class="col-5 col-sm-4 col-lg-2">
+                <div class="sua-cover sua-cover-anime">
+                    <span class="sua-cover-missing text-center px-1">Изображение отсутствует</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl" alt="@Model.Title" referrerpolicy="no-referrer" />
+                    }
+                </div>
+            </div>
+            <div class="col">
+                <h1 class="h3 text-break">@Model.Title</h1>
+                <p class="text-body-secondary">@Model.Genre @Model.ReleaseYear</p>
+                <p class="text-break mb-0">@Model.Description</p>
+            </div>
+        </div>
+    </section>
+    @if (products.Count == 0)
+    {
+        <section class="sua-panel">
+            <h2 class="sua-section-title">Товары по этому аниме</h2>
+            <p class="text-body-secondary mb-0">Товары по этому аниме пока отсутствуют.</p>
+        </section>
+    }
+    else
+    {
+        <partial name="_ProductShelf" model="@(new ProductShelfViewModel("Товары по этому аниме", products, ProductSort.Popular, AnimeId: Model.Id))" />
+    }
+</div>

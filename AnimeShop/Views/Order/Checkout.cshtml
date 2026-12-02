@@ -1,0 +1,36 @@
+@model AnimeShop.ViewModels.CheckoutViewModel
+
+@{ ViewData["Title"] = "Оформление заказа"; }
+
+<div class="container py-4">
+    <h1>Оформление заказа</h1>
+    <p>Текущая сумма корзины: @(((decimal)ViewData["CartTotal"]!).ToString("0.00")) ₸</p>
+    <form asp-action="Checkout" method="post" class="row g-3">
+        <div asp-validation-summary="All" class="text-danger-emphasis" role="alert"></div>
+        <div class="col-md-6">
+            <label asp-for="PaymentMethod" class="form-label"></label>
+            <select asp-for="PaymentMethod" class="form-select">
+                <option value="@OrderOptions.Demo">Демонстрационная оплата</option>
+            </select>
+            <p class="form-text">Учебный режим. Деньги не списываются.</p>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DeliveryMethod" class="form-label"></label>
+            <select asp-for="DeliveryMethod" class="form-select">
+                <option value="@OrderOptions.Courier">Курьер</option>
+                <option value="@OrderOptions.Pickup">Самовывоз</option>
+            </select>
+        </div>
+        <div class="col-md-6"><label asp-for="Country" class="form-label"></label><input asp-for="Country" class="form-control" required /></div>
+        <div class="col-md-6"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" required /></div>
+        <div class="col-md-6"><label asp-for="Street" class="form-label"></label><input asp-for="Street" class="form-control" required /></div>
+        <div class="col-md-2"><label asp-for="House" class="form-label"></label><input asp-for="House" class="form-control" required /></div>
+        <div class="col-md-2"><label asp-for="Apartment" class="form-label"></label><input asp-for="Apartment" class="form-control" /></div>
+        <div class="col-md-2"><label asp-for="PostalCode" class="form-label"></label><input asp-for="PostalCode" class="form-control" required /></div>
+        <div class="col-12"><label asp-for="Comment" class="form-label"></label><textarea asp-for="Comment" class="form-control"></textarea></div>
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary" type="submit" disabled="@(ViewData["CanSubmit"] is not true)">Оформить заказ</button>
+            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">В корзину</a>
+        </div>
+    </form>
+</div>

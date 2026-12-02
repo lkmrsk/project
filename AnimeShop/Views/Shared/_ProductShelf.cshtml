@@ -1,0 +1,25 @@
+@model AnimeShop.ViewModels.ProductShelfViewModel
+
+<section class="sua-panel" data-shelf aria-label="@Model.Title">
+    <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center">
+        <h2 class="sua-section-title mb-0">
+            <a asp-controller="Product" asp-action="Index" asp-route-sort="@Model.Sort"
+               asp-route-categoryId="@Model.CategoryId" asp-route-animeId="@Model.AnimeId"
+               class="text-body text-decoration-none">@Model.Title <span aria-hidden="true">→</span></a>
+        </h2>
+        <partial name="_ShelfControls" />
+    </div>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="text-body-secondary small mt-2 mb-0">Товаров пока нет.</p>
+    }
+    else
+    {
+        <div class="sua-shelf" tabindex="0" role="region" aria-label="@Model.Title">
+            @foreach (var product in Model.Items)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</section>

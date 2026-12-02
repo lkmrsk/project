@@ -1,0 +1,9 @@
+@model Product
+
+<div class="sua-cover sua-list-thumb flex-shrink-0" aria-hidden="true">
+    <span class="text-body-secondary small">Нет фото</span>
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <img src="@Model.ImageUrl" alt="" loading="lazy" referrerpolicy="no-referrer" />
+    }
+</div>

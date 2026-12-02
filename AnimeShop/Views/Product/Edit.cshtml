@@ -1,0 +1,17 @@
+@model AnimeShop.ViewModels.ProductFormViewModel
+
+@{
+    ViewData["Title"] = "Редактирование товара";
+    var id = ViewData["ProductId"];
+}
+
+<div class="container py-4">
+    <div class="card col-lg-9 mx-auto rounded-4 border border-secondary-subtle shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-4">Редактирование товара</h1>
+            <form asp-action="Edit" asp-route-id="@id" method="post">
+                <partial name="_ProductFields" model="Model" />
+            </form>
+        </div>
+    </div>
+</div>

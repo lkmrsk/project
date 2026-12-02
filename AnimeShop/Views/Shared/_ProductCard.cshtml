@@ -1,0 +1,47 @@
+@model Product
+@{
+    var signedIn = Context.Session.GetInt32("UserId").HasValue;
+    var animeTitles = string.Join(", ", Model.ProductAnimes.Select(link => link.AnimeSeries.Title).Order());
+}
+
+<article class="card sua-tile h-100">
+    <div class="sua-cover">
+        <span class="sua-cover-missing text-center px-1">Изображение отсутствует</span>
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="" loading="lazy" referrerpolicy="no-referrer" />
+        }
+    </div>
+    <div class="card-body p-2 d-flex flex-column">
+        <h3 class="h6 mb-1">
+            <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id"
+               class="stretched-link text-body text-decoration-none">
+                <span class="sua-card-title">@Model.Name</span>
+            </a>
+        </h3>
+        <p class="text-body-secondary small text-break mb-1">@Model.Category.Name</p>
+        @if (!string.IsNullOrEmpty(animeTitles))
+        {
+            <p class="small text-body-secondary sua-card-title mb-1">@animeTitles</p>
+        }
+        <p class="fw-semibold mb-0">@Model.Price.ToString("0.00") ₸</p>
+        <p class="small text-body-secondary mb-2">
+            @(!Model.IsActive ? "Снят с публикации" : Model.StockQuantity > 0 ? $"В наличии: {Model.StockQuantity}" : "Нет в наличии")
+        </p>
+        @if (Model.IsActive && Model.StockQuantity > 0 && signedIn)
+        {
+            <form asp-controller="Cart" asp-action="Add" method="post" class="position-relative z-2 align-self-start mt-auto">
+                <input type="hidden" name="ProductId" value="@Model.Id" />
+                <input type="hidden" name="Quantity" value="1" />
+                <button type="submit" class="btn btn-primary btn-sm">В корзину</button>
+            </form>
+        }
+    </div>
+    @if (Model.IsActive && signedIn)
+    {
+        <form class="sua-favorite" asp-controller="Favorite" asp-action="Add" method="post">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <button class="btn btn-sm py-0 px-2" type="submit" aria-label="Добавить @Model.Name в избранное" title="В избранное">♡</button>
+        </form>
+    }
+</article>

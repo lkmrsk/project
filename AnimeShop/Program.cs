@@ -9,8 +9,10 @@ using AnimeShop.Repositories.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
 const string seedCommand = "--seed-dev-accounts";
+const string catalogCommand = "--seed-dev-catalog";
 bool seedDevelopmentAccounts = args.Contains(seedCommand, StringComparer.Ordinal);
-var builder = WebApplication.CreateBuilder(args.Where(arg => arg != seedCommand).ToArray());
+bool seedDevelopmentCatalog = args.Contains(catalogCommand, StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args.Where(arg => arg is not (seedCommand or catalogCommand)).ToArray());
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -37,6 +39,21 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IAnimeSeriesRepository, AnimeSeriesRepository>();
 builder.Services.AddScoped<IAnimeSeriesService, AnimeSeriesService>();
 
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
+
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IFavoriteRepository, FavoriteRepository>();
+builder.Services.AddScoped<IFavoriteService, FavoriteService>();
+
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+
+builder.Services.AddScoped<DemoCatalogRepository>();
+
 builder.Services.AddDataProtection();
 
 builder.Services.AddDistributedMemoryCache();
@@ -54,13 +71,16 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-if (seedDevelopmentAccounts)
+if (seedDevelopmentAccounts || seedDevelopmentCatalog)
 {
     await using var seedApp = app;
     if (!seedApp.Environment.IsDevelopment())
-        throw new InvalidOperationException("Тестовые аккаунты можно создать только в окружении Development.");
+        throw new InvalidOperationException("Демонстрационные данные доступны только в окружении Development.");
 
-    await DevelopmentAccountSeeder.RunAsync(seedApp.Services, seedApp.Configuration);
+    if (seedDevelopmentAccounts)
+        await DevelopmentAccountSeeder.RunAsync(seedApp.Services, seedApp.Configuration);
+    if (seedDevelopmentCatalog)
+        await DevelopmentCatalogSeeder.RunAsync(seedApp.Services, seedApp.Configuration);
     return;
 }
 

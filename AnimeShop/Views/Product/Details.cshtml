@@ -1,0 +1,141 @@
+@using AnimeShop.ViewModels
+@model Product
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container-fluid px-3 px-xl-4 py-3">
+    @if (TempData["Success"] is string message)
+    {
+        <p class="alert alert-success" role="status">@message</p>
+    }
+    <div class="row g-3 sua-panel">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <div class="col-md-4">
+                <div class="bg-body-tertiary rounded overflow-hidden">
+                    <img src="@Model.ImageUrl" alt="@Model.Name" class="sua-detail-image" referrerpolicy="no-referrer" />
+                </div>
+            </div>
+        }
+        <div class="col-md">
+            <p class="text-body-secondary mb-1">@Model.Category.Name</p>
+            <h1 class="text-break">@Model.Name</h1>
+            @if (!Model.IsActive)
+            {
+                <p><span class="badge text-bg-secondary">Снят с публикации</span></p>
+            }
+
+            <p class="fs-4 fw-semibold">@Model.Price.ToString("0.00") ₸</p>
+            <p>В наличии: @Model.StockQuantity</p>
+            <p class="text-break">@Model.Description</p>
+            @if (Model.ProductAnimes.Count > 0)
+            {
+                <h2 class="h5">Аниме</h2>
+                <ul>
+                    @foreach (var link in Model.ProductAnimes.OrderBy(link => link.AnimeSeries.Title))
+                    {
+                        <li><a asp-action="Index" asp-route-animeId="@link.AnimeSeriesId">@link.AnimeSeries.Title</a></li>
+                    }
+                </ul>
+            }
+
+            @if (Model.IsActive)
+            {
+                @if (Context.Session.GetInt32("UserId").HasValue)
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @if (Model.StockQuantity > 0)
+                        {
+                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                <input type="hidden" name="ProductId" value="@Model.Id" />
+                                <input type="hidden" name="Quantity" value="1" />
+                                <button type="submit" class="btn btn-primary">В корзину</button>
+                            </form>
+                        }
+                        <form asp-controller="Favorite" asp-action="Add" method="post">
+                            <input type="hidden" name="productId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-outline-primary">В избранное</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <p><a asp-controller="Account" asp-action="Login">Войдите</a>, чтобы пользоваться корзиной и избранным.</p>
+                }
+            }
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">В каталог</a>
+                @if (ViewData["CanManage"] is true)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Изменить</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Удалить</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <section class="sua-panel mt-3">
+        <h2 class="sua-section-title">Характеристики</h2>
+        <dl class="row small mb-0">
+            <dt class="col-sm-3">Артикул</dt><dd class="col-sm-9">@Model.SKU</dd>
+            <dt class="col-sm-3">Категория</dt><dd class="col-sm-9 mb-0">@Model.Category.Name</dd>
+        </dl>
+    </section>
+
+    <section class="sua-panel mt-3" id="reviews">
+        <h2 class="h3">Отзывы</h2>
+        @if (ViewData["CanReview"] is true)
+        {
+            <a asp-controller="Review" asp-action="Create" asp-route-id="@Model.Id"
+               class="btn btn-outline-primary mb-3">Оставить отзыв</a>
+        }
+        @if (ViewData["Reviews"] is List<Review> { Count: > 0 } reviews)
+        {
+            <ul class="list-group">
+                @foreach (var review in reviews)
+                {
+                    var isOwner = Context.Session.GetInt32("UserId") == review.UserId;
+                    <li class="list-group-item">
+                        <p class="mb-1 fw-semibold">@review.User.FirstName · @review.Rating из 5</p>
+                        @if (!string.IsNullOrWhiteSpace(review.Comment))
+                        {
+                            <p class="text-break mb-2">@review.Comment</p>
+                        }
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (isOwner)
+                            {
+                                <a asp-controller="Review" asp-action="Edit" asp-route-id="@review.Id"
+                                   class="btn btn-sm btn-outline-primary">Изменить отзыв</a>
+                            }
+                            @if (isOwner || ViewData["CanModerateReviews"] is true)
+                            {
+                                <form asp-controller="Review" asp-action="Delete" asp-route-id="@review.Id" method="post">
+                                    <input type="hidden" name="productId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Удалить отзыв</button>
+                                </form>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="text-body-secondary">Отзывов пока нет.</p>
+        }
+    </section>
+
+    <div class="d-grid gap-3 mt-3">
+        @if (ViewData["RelatedProducts"] is List<Product> { Count: > 0 } relatedProducts)
+        {
+            <partial name="_ProductShelf" model="@(new ProductShelfViewModel("Похожие товары", relatedProducts, ProductSort.Popular, CategoryId: Model.CategoryId))" />
+        }
+        @if (ViewData["SameAnime"] is List<Product> { Count: > 0 } sameAnime)
+        {
+            <partial name="_ProductShelf" model="@(new ProductShelfViewModel("Товары по тому же аниме", sameAnime, ProductSort.Popular, AnimeId: (int?)ViewData["RelatedAnimeId"]))" />
+        }
+    </div>
+</div>

@@ -8,7 +8,7 @@ namespace AnimeShop.Repositories;
 
 public class AnimeSeriesRepository(AnimeShopContext context) : IAnimeSeriesRepository
 {
-    public Task<List<AnimeSeries>> SearchAsync(string title)
+    public Task<List<AnimeSeries>> SearchAsync(string title, string? sort = null)
     {
         var query = context.AnimeSeries.AsNoTracking();
         if (title.Length > 0)
@@ -18,7 +18,15 @@ public class AnimeSeriesRepository(AnimeShopContext context) : IAnimeSeriesRepos
             query = query.Where(series => EF.Functions.ILike(series.Title, pattern, "!"));
         }
 
-        return query.OrderBy(series => series.Title).ThenBy(series => series.Id).ToListAsync();
+        var ordered = sort switch
+        {
+            "popular" => query.OrderByDescending(series => series.ProductAnimes.Where(link => link.Product.IsActive)
+                .Sum(link => link.Product.OrderItems.Sum(item => (long)item.Quantity))),
+            "new" => query.OrderByDescending(series => series.ReleaseYear ?? 0),
+            _ => query.OrderBy(series => series.Title)
+        };
+
+        return ordered.ThenBy(series => series.Title).ThenBy(series => series.Id).ToListAsync();
     }
 
     public Task<AnimeSeries?> GetByIdAsync(int id)

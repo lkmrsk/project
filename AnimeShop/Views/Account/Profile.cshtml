@@ -1,4 +1,4 @@
-﻿@model AnimeShop.ViewModels.ProfileViewModel
+@model AnimeShop.ViewModels.ProfileViewModel
 
 @{
     ViewData["Title"] = "Мой профиль";
@@ -12,7 +12,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
                     <h2 class="fw-bold mb-1">Мой профиль</h2>
-                    <p class="text-muted mb-0">
+                    <p class="text-body-secondary mb-0">
                         Управление личными данными аккаунта
                     </p>
                 </div>
@@ -40,7 +40,7 @@
             }
 
             <!-- Основная информация -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card border border-secondary-subtle shadow-sm rounded-4 mb-4">
                 <div class="card-body p-4 p-md-5">
 
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -69,49 +69,49 @@
 
                     <dl class="row mb-0">
 
-                        <dt class="col-sm-4 text-muted py-2">
+                        <dt class="col-sm-4 text-body-secondary py-2">
                             ID пользователя
                         </dt>
                         <dd class="col-sm-8 py-2">
                             @Model.Id
                         </dd>
 
-                        <dt class="col-sm-4 text-muted py-2">
+                        <dt class="col-sm-4 text-body-secondary py-2">
                             Имя
                         </dt>
                         <dd class="col-sm-8 py-2">
                             @Model.FirstName
                         </dd>
 
-                        <dt class="col-sm-4 text-muted py-2">
+                        <dt class="col-sm-4 text-body-secondary py-2">
                             Фамилия
                         </dt>
                         <dd class="col-sm-8 py-2">
                             @Model.LastName
                         </dd>
 
-                        <dt class="col-sm-4 text-muted py-2">
+                        <dt class="col-sm-4 text-body-secondary py-2">
                             Email
                         </dt>
                         <dd class="col-sm-8 py-2">
                             @Model.Email
                         </dd>
 
-                        <dt class="col-sm-4 text-muted py-2">
+                        <dt class="col-sm-4 text-body-secondary py-2">
                             Телефон
                         </dt>
                         <dd class="col-sm-8 py-2">
                             @(string.IsNullOrWhiteSpace(Model.Phone) ? "Не указан" : Model.Phone)
                         </dd>
 
-                        <dt class="col-sm-4 text-muted py-2">
+                        <dt class="col-sm-4 text-body-secondary py-2">
                             Роль
                         </dt>
                         <dd class="col-sm-8 py-2">
                             @Model.Role
                         </dd>
 
-                        <dt class="col-sm-4 text-muted py-2">
+                        <dt class="col-sm-4 text-body-secondary py-2">
                             Дата регистрации
                         </dt>
                         <dd class="col-sm-8 py-2">
@@ -124,14 +124,14 @@
             </div>
 
             <!-- Безопасность аккаунта -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card border border-secondary-subtle shadow-sm rounded-4 mb-4">
                 <div class="card-body p-4">
 
                     <h5 class="fw-bold mb-3">
                         Безопасность аккаунта
                     </h5>
 
-                    <p class="text-muted mb-3">
+                    <p class="text-body-secondary mb-3">
                         Если ты хочешь изменить пароль,
                         воспользуйся восстановлением через
                         электронную почту.
@@ -150,11 +150,11 @@
             <div class="card border-danger rounded-4">
                 <div class="card-body p-4">
 
-                    <h5 class="fw-bold text-danger mb-3">
+                    <h5 class="fw-bold text-danger-emphasis mb-3">
                         Удаление аккаунта
                     </h5>
 
-                    <p class="text-muted mb-3">
+                    <p class="text-body-secondary mb-3">
                         Удаление аккаунта необратимо.
                         Для подтверждения потребуется
                         ввести текущий пароль.

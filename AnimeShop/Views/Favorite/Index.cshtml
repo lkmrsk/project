@@ -1,0 +1,57 @@
+@model List<Favorite>
+
+@{
+    ViewData["Title"] = "Избранное";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">Избранное</h1>
+    @if (TempData["Success"] is string success)
+    {
+        <p class="alert alert-success" role="status">@success</p>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-body-secondary">В избранном пока нет товаров.</p>
+    }
+    else
+    {
+        <div class="list-group mb-3">
+            @foreach (var item in Model)
+            {
+                var product = item.Product;
+                <article class="list-group-item d-flex align-items-center gap-3 py-2">
+                    <partial name="_ProductThumbnail" model="product" />
+                    <div class="sua-list-info flex-grow-1 d-flex flex-column flex-sm-row align-items-sm-center gap-2 gap-sm-3">
+                        <div class="sua-list-info flex-grow-1">
+                            <h2 class="h6 text-break mb-1">
+                                @if (product.IsActive)
+                                {
+                                    <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id"
+                                       class="text-body text-decoration-none">@product.Name</a>
+                                }
+                                else
+                                {
+                                    @product.Name
+                                }
+                            </h2>
+                            <p class="small text-body-secondary mb-0">Добавлено @item.AddedAt.ToString("dd.MM.yyyy")</p>
+                            @if (!product.IsActive)
+                            {
+                                <p class="small text-body-secondary mb-0">Товар снят с публикации.</p>
+                            }
+                        </div>
+                        <span class="fw-semibold text-nowrap">@product.Price.ToString("0.00") ₸</span>
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Убрать</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">В каталог</a>
+</div>

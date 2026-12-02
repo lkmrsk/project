@@ -1,0 +1,71 @@
+@model Order
+
+@{ ViewData["Title"] = $"Заказ №{Model.Id}"; }
+
+<div class="container py-4">
+    <h1>@ViewData["Title"]</h1>
+    @if (TempData["Error"] is string error)
+    {
+        <p class="alert alert-warning" role="alert">@error</p>
+    }
+
+    <h2 class="h4 mt-4">Товары</h2>
+    <div class="mb-3"><partial name="_OrderItems" model="Model.OrderItems" /></div>
+    <p class="fw-semibold">Итого: @Model.TotalAmount.ToString("0.00") ₸</p>
+
+    <h2 class="h4 mt-4">Оплата</h2>
+    @if (Model.Payments.Count == 0)
+    {
+        <p>Сведения об оплате отсутствуют.</p>
+    }
+    @foreach (var payment in Model.Payments)
+    {
+        <p>@OrderOptions.PaymentLabel(payment.PaymentMethod) · @OrderOptions.PaymentLabel(payment.Status) · @payment.Amount.ToString("0.00") ₸</p>
+        @if (payment.PaymentMethod == OrderOptions.Demo)
+        {
+            <p class="text-body-secondary">Учебная операция без списания денег.</p>
+        }
+    }
+
+    <h2 class="h4 mt-4">Доставка</h2>
+    @if (Model.Delivery is { } delivery)
+    {
+        <p>@OrderOptions.DeliveryLabel(delivery.DeliveryMethod) · @OrderOptions.DeliveryLabel(delivery.Status)</p>
+    }
+    else
+    {
+        <p>Сведения о доставке отсутствуют.</p>
+    }
+    @if (Model.Delivery?.DeliveryMethod != OrderOptions.Pickup)
+    {
+        <p>@Model.ShippingCountry, @Model.ShippingPostalCode, @Model.ShippingCity, @Model.ShippingStreet, @Model.ShippingHouse @Model.ShippingApartment</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.CustomerComment))
+    {
+        <p class="text-break">@Model.CustomerComment</p>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Мои заказы</a>
+        @if (ViewData["CanManage"] is true)
+        {
+            <a asp-action="Manage" class="btn btn-outline-secondary">Все заказы</a>
+            @if (Model.Payments.Any(payment => payment.PaymentMethod == OrderOptions.Demo && payment.Status == OrderOptions.Pending))
+            {
+                <form asp-action="ConfirmDemo" asp-route-id="@Model.Id" method="post">
+                    <button class="btn btn-outline-primary" type="submit">Подтвердить в учебном режиме</button>
+                </form>
+            }
+            @if (Model.Payments.Any(payment => payment.Status == OrderOptions.DemoConfirmed) &&
+                 Model.Delivery?.Status is OrderOptions.Pending or OrderOptions.InTransit)
+            {
+                <form asp-action="AdvanceDelivery" asp-route-id="@Model.Id" method="post">
+                    <input type="hidden" name="expected" value="@Model.Delivery.Status" />
+                    <button class="btn btn-primary" type="submit">
+                        @(Model.Delivery.Status == OrderOptions.Pending ? "Передать на доставку или выдачу" : "Отметить получение")
+                    </button>
+                </form>
+            }
+        }
+    </div>
+</div>

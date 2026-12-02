@@ -6,16 +6,30 @@ using Microsoft.AspNetCore.Mvc;
 namespace AnimeShop.Controllers;
 
 [AutoValidateAntiforgeryToken]
-public class AnimeSeriesController(IAnimeSeriesService service) : Controller
+public class AnimeSeriesController(IAnimeSeriesService service, IProductService products) : Controller
 {
     private int? CurrentUserId => HttpContext.Session.GetInt32("UserId");
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? title)
+    public async Task<IActionResult> Index(string? title, string? sort)
     {
         ViewData["CanManage"] = await service.CanManageAsync(CurrentUserId);
         ViewData["TitleFilter"] = title;
-        return View(await service.SearchAsync(title));
+        ViewData["Sort"] = sort;
+        return View(await service.SearchAsync(title, sort));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details([FromRoute] int id)
+    {
+        var series = await service.GetByIdAsync(id);
+        if (series is null)
+            return NotFound();
+
+        var related = await products.SearchAsync(new ProductQuery(null, null, id, ProductSort.Popular, 1),
+            CurrentUserId, management: false);
+        ViewData["Products"] = related.Items;
+        return View(series);
     }
 
     [HttpGet]

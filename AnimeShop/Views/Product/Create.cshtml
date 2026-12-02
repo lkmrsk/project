@@ -1,0 +1,17 @@
+@model AnimeShop.ViewModels.ProductFormViewModel
+
+@{
+    ViewData["Title"] = "Создание товара";
+
+}
+
+<div class="container py-4">
+    <div class="card col-lg-9 mx-auto rounded-4 border border-secondary-subtle shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-4">Создание товара</h1>
+            <form asp-action="Create" method="post">
+                <partial name="_ProductFields" model="Model" />
+            </form>
+        </div>
+    </div>
+</div>

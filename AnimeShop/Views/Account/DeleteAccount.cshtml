@@ -1,4 +1,4 @@
-﻿@model AnimeShop.ViewModels.DeleteAccountViewModel
+@model AnimeShop.ViewModels.DeleteAccountViewModel
 
 @{
     ViewData["Title"] = "Удаление аккаунта";
@@ -11,7 +11,7 @@
             <div class="card border-danger shadow-sm rounded-4">
                 <div class="card-body p-4">
 
-                    <h2 class="fw-bold text-danger mb-3">
+                    <h2 class="fw-bold text-danger-emphasis mb-3">
                         Удаление аккаунта
                     </h2>
 
@@ -21,7 +21,7 @@
                         Это действие нельзя отменить.
                     </div>
 
-                    <p class="text-muted">
+                    <p class="text-body-secondary">
                         Для подтверждения удаления
                         введите текущий пароль.
                     </p>
@@ -32,7 +32,7 @@
                         @Html.AntiForgeryToken()
 
                         <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3"></div>
+                             class="text-danger-emphasis mb-3"></div>
 
                         <div class="mb-4">
                             <label asp-for="Password"
@@ -44,7 +44,7 @@
                                    class="form-control" />
 
                             <span asp-validation-for="Password"
-                                  class="text-danger"></span>
+                                  class="text-danger-emphasis"></span>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2">

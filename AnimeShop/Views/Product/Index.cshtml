@@ -1,0 +1,133 @@
+@using System.Globalization
+@model AnimeShop.ViewModels.ProductCatalogViewModel
+
+@{
+    var action = Model.IsManagement ? "MyProducts" : "Index";
+    ViewData["Title"] = Model.AnimeTitle is string title ? $"Товары по аниме «{title}»"
+        : Model.IsManagement ? "Управление товарами" : "Каталог";
+    var query = Model.Query;
+    var sorts = new Dictionary<ProductSort, string>
+    {
+        [ProductSort.Newest] = "Сначала новые",
+        [ProductSort.Popular] = "По популярности",
+        [ProductSort.Recommended] = "По оценкам",
+        [ProductSort.Name] = "По названию",
+        [ProductSort.PriceAscending] = "Сначала дешевле",
+        [ProductSort.PriceDescending] = "Сначала дороже"
+    };
+}
+
+<div class="container-fluid px-3 px-xl-4 py-3">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+        @if (Model.CanCreate)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @if (!Model.IsManagement)
+                {
+                    <a asp-action="MyProducts" class="btn btn-outline-primary">Управление товарами</a>
+                }
+                <a asp-action="Create" class="btn btn-primary">Добавить товар</a>
+            </div>
+        }
+    </div>
+    @if (TempData["Success"] is string message)
+    {
+        <p class="alert alert-success" role="status">@message</p>
+    }
+
+    <form asp-action="@action" method="get" class="row g-2 align-items-end sua-panel sua-filter mb-3">
+        <div class="col-md-6 col-lg">
+            <label for="search" class="form-label">Название или артикул</label>
+            <input id="search" name="search" type="search" class="form-control" value="@query.Search" />
+        </div>
+        <div class="col-md-6 col-lg">
+            <label for="categoryId" class="form-label">Категория</label>
+            <select id="categoryId" name="categoryId" class="form-select">
+                <option value="">Все категории</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(category.Id == query.CategoryId)">@category.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 col-lg">
+            <label for="animeId" class="form-label">Аниме</label>
+            <select id="animeId" name="animeId" class="form-select">
+                <option value="">Все аниме</option>
+                @foreach (var series in Model.AnimeSeries)
+                {
+                    <option value="@series.Id" selected="@(series.Id == query.AnimeId)">@series.Title</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 col-lg">
+            <label for="sort" class="form-label">Сортировка</label>
+            <select id="sort" name="sort" class="form-select">
+                @foreach (var option in sorts)
+                {
+                    <option value="@option.Key" selected="@(option.Key == query.Sort)">@option.Value</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-lg">
+            <label for="minPrice" class="form-label">От, ₸</label>
+            <input id="minPrice" name="minPrice" type="number" min="0" step=".01" class="form-control"
+                   value="@query.MinPrice?.ToString(CultureInfo.InvariantCulture)" />
+        </div>
+        <div class="col-6 col-lg">
+            <label for="maxPrice" class="form-label">До, ₸</label>
+            <input id="maxPrice" name="maxPrice" type="number" min="0" step=".01" class="form-control"
+                   value="@query.MaxPrice?.ToString(CultureInfo.InvariantCulture)" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Применить</button>
+            <a asp-action="@action" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    </form>
+
+    <div asp-validation-summary="All" class="text-danger-emphasis" role="alert"></div>
+    <p class="small text-body-secondary mb-2">Найдено товаров: @Model.Results.TotalCount</p>
+    @if (Model.Results.Items.Count == 0)
+    {
+        <p class="text-body-secondary">Товары не найдены.</p>
+    }
+    else
+    {
+        <div class="sua-grid">
+            @foreach (var product in Model.Results.Items)
+            {
+                <div class="col">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+
+        @if (Model.Results.TotalPages > 1)
+        {
+            <nav aria-label="Страницы каталога" class="mt-4">
+                <ul class="pagination flex-wrap align-items-center gap-2">
+                    @if (Model.Results.Page > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-action="@action" asp-route-page="@(Model.Results.Page - 1)"
+                               asp-route-search="@query.Search" asp-route-categoryId="@query.CategoryId"
+                               asp-route-animeId="@query.AnimeId" asp-route-sort="@query.Sort"
+                               asp-route-minPrice="@query.MinPrice" asp-route-maxPrice="@query.MaxPrice">Назад</a>
+                        </li>
+                    }
+                    <li class="page-item"><span class="px-2">Страница @Model.Results.Page из @Model.Results.TotalPages</span></li>
+                    @if (Model.Results.Page < Model.Results.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-action="@action" asp-route-page="@(Model.Results.Page + 1)"
+                               asp-route-search="@query.Search" asp-route-categoryId="@query.CategoryId"
+                               asp-route-animeId="@query.AnimeId" asp-route-sort="@query.Sort"
+                               asp-route-minPrice="@query.MinPrice" asp-route-maxPrice="@query.MaxPrice">Вперёд</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

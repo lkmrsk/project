@@ -1,120 +1,45 @@
+@model AnimeShop.ViewModels.HomeViewModel
 @{
     ViewData["Title"] = "Главная";
+    var animeShelves = new[]
+    {
+        (Title: "Популярные аниме", Sort: "popular", Items: Model.PopularAnime),
+        (Title: "Аниме-новинки", Sort: "new", Items: Model.NewAnime)
+    };
 }
 
-<!-- Главный баннер -->
-<section class="bg-dark text-white py-5">
-    <div class="container py-5">
-        <div class="row align-items-center g-4">
-
-            <div class="col-lg-8">
-                <span class="badge bg-primary mb-3">
-                    Добро пожаловать в AnimeShop
-                </span>
-
-                <h1 class="display-4 fw-bold mb-4">
-                    Твой мир аниме начинается здесь!
-                </h1>
-
-                <p class="lead text-white-50 mb-4">
-                    Фигурки, манга, аксессуары и одежда
-                    по любимым аниме.
-                    Найди что-то особенное для себя!
-                </p>
-
+<div class="container-fluid px-3 px-xl-4 py-3 d-grid gap-3">
+    @foreach (var shelf in Model.ProductShelves.Where(shelf => !shelf.AnimeId.HasValue))
+    {
+        <partial name="_ProductShelf" model="shelf" />
+    }
+    @foreach (var shelf in animeShelves)
+    {
+        <section class="sua-panel" data-shelf aria-label="@shelf.Title">
+            <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center">
+                <h2 class="sua-section-title mb-0">
+                    <a asp-controller="AnimeSeries" asp-action="Index" asp-route-sort="@shelf.Sort"
+                       class="text-body text-decoration-none">@shelf.Title <span aria-hidden="true">→</span></a>
+                </h2>
+                <partial name="_ShelfControls" />
             </div>
-
-            <div class="col-lg-4 text-center">
-                <div class="display-1">
-                    ★
+            @if (shelf.Items.Count == 0)
+            {
+                <p class="text-body-secondary small mt-2 mb-0">Аниме пока не добавлены.</p>
+            }
+            else
+            {
+                <div class="sua-shelf" tabindex="0" role="region" aria-label="@shelf.Title">
+                    @foreach (var series in shelf.Items)
+                    {
+                        <partial name="_AnimeCard" model="series" />
+                    }
                 </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-<!-- Категории -->
-<section class="container py-5">
-
-    <div class="text-center mb-5">
-        <h2 class="fw-bold">Категории товаров</h2>
-        <p class="text-muted">
-            Выбирай товары по своим интересам
-        </p>
-    </div>
-
-    <div class="row g-4">
-
-        <div class="col-12 col-md-6 col-lg-3">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body text-center p-4">
-                    <div class="display-4 mb-3">✦</div>
-                    <h5 class="fw-bold">Фигурки</h5>
-                    <p class="text-muted">
-                        Коллекционные фигурки
-                        любимых персонажей
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-md-6 col-lg-3">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body text-center p-4">
-                    <div class="display-4 mb-3">▤</div>
-                    <h5 class="fw-bold">Манга</h5>
-                    <p class="text-muted">
-                        Манга разных жанров
-                        и популярных серий
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-md-6 col-lg-3">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body text-center p-4">
-                    <div class="display-4 mb-3">♡</div>
-                    <h5 class="fw-bold">Аксессуары</h5>
-                    <p class="text-muted">
-                        Брелоки, значки,
-                        украшения и сувениры
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-md-6 col-lg-3">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body text-center p-4">
-                    <div class="display-4 mb-3">✧</div>
-                    <h5 class="fw-bold">Одежда</h5>
-                    <p class="text-muted">
-                        Футболки, худи
-                        и другой аниме-мерч
-                    </p>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-<!-- Блок товаров -->
-<section class="container pb-5">
-
-    <div class="bg-white rounded-4 shadow-sm p-5 text-center">
-
-        <h2 class="fw-bold mb-3">
-            Популярные товары
-        </h2>
-
-        <p class="text-muted mb-0">
-            Здесь скоро появятся
-            популярные товары AnimeShop.
-        </p>
-
-    </div>
-
-</section>
+            }
+        </section>
+    }
+    @foreach (var shelf in Model.ProductShelves.Where(shelf => shelf.AnimeId.HasValue))
+    {
+        <partial name="_ProductShelf" model="shelf" />
+    }
+</div>

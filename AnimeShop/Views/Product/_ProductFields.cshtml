@@ -1,0 +1,68 @@
+@model AnimeShop.ViewModels.ProductFormViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<div asp-validation-summary="All" class="text-danger-emphasis" role="alert"></div>
+@if (Model.Categories.Count == 0)
+{
+    <p class="alert alert-warning">Для добавления товара администратор должен создать хотя бы одну категорию.</p>
+}
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="SKU" class="form-label"></label>
+        <input asp-for="SKU" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Price" class="form-label">Цена (₸)</label>
+        <input asp-for="Price" inputmode="decimal" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="StockQuantity" class="form-label"></label>
+        <input asp-for="StockQuantity" type="number" min="0" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, nameof(Category.Id), nameof(Category.Name)))"
+                class="form-select" required>
+            <option value="">Выберите категорию</option>
+        </select>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    </div>
+    <div class="col-12">
+        <label asp-for="ImageUrl" class="form-label"></label>
+        <input asp-for="ImageUrl" type="url" class="form-control" />
+    </div>
+    @if (Model.AnimeSeries.Count > 0)
+    {
+        <fieldset class="col-12">
+            <legend class="fs-6">Аниме-сериалы</legend>
+            <div class="d-flex flex-wrap gap-3">
+                @foreach (var series in Model.AnimeSeries)
+                {
+                    <div class="form-check">
+                        <input type="checkbox" name="AnimeIds" value="@series.Id" id="anime-@series.Id"
+                               class="form-check-input" checked="@Model.AnimeIds.Contains(series.Id)" />
+                        <label class="form-check-label" for="anime-@series.Id">@series.Title</label>
+                    </div>
+                }
+            </div>
+        </fieldset>
+    }
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
+<div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn btn-primary" disabled="@(Model.Categories.Count == 0)">Сохранить</button>
+    <a asp-action="MyProducts" class="btn btn-outline-secondary">Отмена</a>
+</div>

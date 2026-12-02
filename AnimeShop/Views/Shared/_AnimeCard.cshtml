@@ -1,0 +1,23 @@
+@model AnimeSeries
+<article class="card sua-tile flex-fill">
+    <div class="sua-cover sua-cover-anime">
+        <span class="sua-cover-missing text-center px-1">Изображение отсутствует</span>
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="" loading="lazy" referrerpolicy="no-referrer" />
+        }
+    </div>
+    <div class="card-body p-2">
+        <h3 class="h6 mb-1">
+            <a asp-controller="AnimeSeries" asp-action="Details" asp-route-id="@Model.Id"
+               class="sua-card-title stretched-link text-body text-decoration-none">@Model.Title</a>
+        </h3>
+        <p class="small text-body-secondary mb-1 text-break">
+            @string.Join(" · ", new[] { Model.ReleaseYear?.ToString(), Model.Genre }.Where(value => !string.IsNullOrWhiteSpace(value)))
+        </p>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="small text-body-secondary sua-card-summary mb-0">@Model.Description</p>
+        }
+    </div>
+</article>

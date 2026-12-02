@@ -3,10 +3,11 @@
 @{
     ViewData["Title"] = "Аниме-сериалы";
     var canManage = ViewData["CanManage"] is true;
+    var selectedSort = ViewData["Sort"] as string;
     var titleFilter = ViewData["TitleFilter"] as string;
 }
 
-<div class="container py-4">
+<div class="container-fluid px-3 px-xl-4 py-3">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <h1 class="mb-0">Аниме-сериалы</h1>
         @if (canManage)
@@ -22,6 +23,11 @@
                 <input id="title" name="title" type="search" value="@titleFilter"
                        class="form-control" />
             </div>
+            <select name="sort" aria-label="Сортировка аниме" class="form-select w-auto">
+                <option value="">По названию</option>
+                <option value="popular" selected="@(selectedSort == "popular")">По популярности</option>
+                <option value="new" selected="@(selectedSort == "new")">По году выхода</option>
+            </select>
             <button type="submit" class="btn btn-primary">Найти</button>
             @if (!string.IsNullOrWhiteSpace(titleFilter))
             {
@@ -41,55 +47,18 @@
     }
     else
     {
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
             @foreach (var series in Model)
             {
-                <div class="col">
-                    <article class="card h-100">
-                        <div class="ratio ratio-16x9 bg-body-tertiary rounded-top overflow-hidden">
-                            @if (!string.IsNullOrWhiteSpace(series.ImageUrl))
-                            {
-                                <img src="@series.ImageUrl" alt="@series.Title"
-                                     class="object-fit-cover" loading="lazy" referrerpolicy="no-referrer" />
-                            }
-                            else
-                            {
-                                <div class="d-flex align-items-center justify-content-center text-body-secondary">
-                                    Изображение не добавлено
-                                </div>
-                            }
+                <div class="col d-flex flex-column">
+                    <partial name="_AnimeCard" model="series" />
+                    @if (canManage)
+                    {
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            <a asp-action="Edit" asp-route-id="@series.Id" class="btn btn-sm btn-outline-primary">Изменить</a>
+                            <a asp-action="Delete" asp-route-id="@series.Id" class="btn btn-sm btn-outline-danger">Удалить</a>
                         </div>
-
-                        <div class="card-body">
-                            <h2 class="h5 card-title text-break">@series.Title</h2>
-                            @if (series.ReleaseYear.HasValue || !string.IsNullOrWhiteSpace(series.Genre))
-                            {
-                                <ul class="list-inline text-body-secondary">
-                                    @if (series.ReleaseYear.HasValue)
-                                    {
-                                        <li class="list-inline-item">@series.ReleaseYear</li>
-                                    }
-                                    @if (!string.IsNullOrWhiteSpace(series.Genre))
-                                    {
-                                        <li class="list-inline-item text-break">@series.Genre</li>
-                                    }
-                                </ul>
-                            }
-                            @if (!string.IsNullOrWhiteSpace(series.Description))
-                            {
-                                <p class="card-text text-break">@series.Description</p>
-                            }
-                        </div>
-                        @if (canManage)
-                        {
-                            <div class="card-footer d-flex flex-wrap gap-2">
-                                <a asp-action="Edit" asp-route-id="@series.Id"
-                                   class="btn btn-sm btn-outline-primary">Изменить</a>
-                                <a asp-action="Delete" asp-route-id="@series.Id"
-                                   class="btn btn-sm btn-outline-danger">Удалить</a>
-                            </div>
-                        }
-                    </article>
+                    }
                 </div>
             }
         </div>

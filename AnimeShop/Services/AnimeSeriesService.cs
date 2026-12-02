@@ -9,9 +9,9 @@ public class AnimeSeriesService(
 {
     public Task<bool> CanManageAsync(int? userId) => userService.IsAdminAsync(userId);
 
-    public Task<List<AnimeSeries>> SearchAsync(string? title)
+    public Task<List<AnimeSeries>> SearchAsync(string? title, string? sort = null)
     {
-        return repository.SearchAsync(title?.Trim() ?? string.Empty);
+        return repository.SearchAsync(title?.Trim() ?? string.Empty, sort);
     }
 
     public Task<AnimeSeries?> GetByIdAsync(int id) => repository.GetByIdAsync(id);
@@ -67,14 +67,27 @@ public class AnimeSeriesService(
             throw new ArgumentException($"Жанр должен содержать до {AnimeSeries.GenreMaxLength} символов.");
 
         series.ImageUrl = string.IsNullOrWhiteSpace(series.ImageUrl) ? null : series.ImageUrl.Trim();
-        if (series.ImageUrl is string imageUrl &&
-            (imageUrl.Length > AnimeSeries.ImageUrlMaxLength ||
-             !Uri.TryCreate(imageUrl, UriKind.Absolute, out var imageUri) ||
-             imageUri.Scheme != Uri.UriSchemeHttps ||
-             string.IsNullOrEmpty(imageUri.Host) ||
-             !string.IsNullOrEmpty(imageUri.UserInfo)))
+        if (series.ImageUrl is string imageUrl)
         {
-            throw new ArgumentException("Укажите полную HTTPS-ссылку на изображение.");
+            if (imageUrl.Length > AnimeSeries.ImageUrlMaxLength ||
+                !Uri.TryCreate(imageUrl, UriKind.Absolute, out var imageUri) ||
+                imageUri.Scheme != Uri.UriSchemeHttps ||
+                string.IsNullOrEmpty(imageUri.Host) ||
+                !string.IsNullOrEmpty(imageUri.UserInfo))
+            {
+                throw new ArgumentException("Укажите полную HTTPS-ссылку на изображение.");
+            }
+
+            var host = imageUri.IdnHost.TrimEnd('.');
+            if (host.Equals("pin.it", StringComparison.OrdinalIgnoreCase) ||
+                System.Text.RegularExpressions.Regex.IsMatch(host,
+                    @"(?:^|\.)pinterest\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})$",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase |
+                    System.Text.RegularExpressions.RegexOptions.CultureInvariant))
+            {
+                throw new ArgumentException(
+                    "Это ссылка на страницу Pinterest. Откройте саму картинку и скопируйте адрес изображения.");
+            }
         }
 
         if (series.ReleaseYear is short year && (year < AnimeSeries.EarliestReleaseYear || year > DateTime.UtcNow.Year))

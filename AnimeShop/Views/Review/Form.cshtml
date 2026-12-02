@@ -1,0 +1,31 @@
+@model AnimeShop.ViewModels.ReviewViewModel
+
+@{
+    var productId = (int)ViewData["ProductId"]!;
+    var reviewId = (int?)ViewData["ReviewId"];
+    var action = reviewId.HasValue ? "Edit" : "Create";
+    ViewData["Title"] = reviewId.HasValue ? "Редактирование отзыва" : "Новый отзыв";
+}
+
+<div class="container py-4">
+    <h1>@ViewData["Title"]</h1>
+    <form asp-action="@action" asp-route-id="@(reviewId ?? productId)" method="post">
+        <div asp-validation-summary="All" class="text-danger-emphasis" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Rating" class="form-label"></label>
+            <select asp-for="Rating" class="form-select" required>
+                <option value="">Выберите оценку</option>
+                @for (int rating = 1; rating <= 5; rating++)
+                {
+                    <option value="@rating">@rating из 5</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Comment" class="form-label"></label>
+            <textarea asp-for="Comment" class="form-control" rows="4" maxlength="1000"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Сохранить отзыв</button>
+        <a asp-controller="Product" asp-action="Details" asp-route-id="@productId" class="btn btn-outline-secondary">Отмена</a>
+    </form>
+</div>

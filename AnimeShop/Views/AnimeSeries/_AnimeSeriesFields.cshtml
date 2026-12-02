@@ -1,35 +1,38 @@
 @model AnimeShop.ViewModels.AnimeSeriesViewModel
 
-<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<div asp-validation-summary="ModelOnly" class="text-danger-emphasis" role="alert"></div>
 
 <div class="mb-3">
     <label asp-for="Title" class="form-label"></label>
     <input asp-for="Title" class="form-control" maxlength="@AnimeSeries.TitleMaxLength" required />
-    <span asp-validation-for="Title" class="text-danger"></span>
+    <span asp-validation-for="Title" class="text-danger-emphasis"></span>
 </div>
 <div class="mb-3">
     <label asp-for="ReleaseYear" class="form-label"></label>
     <input asp-for="ReleaseYear" type="number" class="form-control"
            min="@AnimeSeries.EarliestReleaseYear" max="@DateTime.UtcNow.Year" />
-    <span asp-validation-for="ReleaseYear" class="text-danger"></span>
+    <span asp-validation-for="ReleaseYear" class="text-danger-emphasis"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Genre" class="form-label"></label>
     <input asp-for="Genre" class="form-control" maxlength="@AnimeSeries.GenreMaxLength" />
-    <span asp-validation-for="Genre" class="text-danger"></span>
+    <span asp-validation-for="Genre" class="text-danger-emphasis"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Description" class="form-label"></label>
     <textarea asp-for="Description" class="form-control" rows="4"
               maxlength="@AnimeSeries.DescriptionMaxLength"></textarea>
-    <span asp-validation-for="Description" class="text-danger"></span>
+    <span asp-validation-for="Description" class="text-danger-emphasis"></span>
 </div>
 <div class="mb-3">
     <label asp-for="ImageUrl" class="form-label"></label>
     <input asp-for="ImageUrl" type="url" class="form-control" maxlength="@AnimeSeries.ImageUrlMaxLength"
            aria-describedby="imageUrlHelp" />
-    <div id="imageUrlHelp" class="form-text">Необязательная HTTPS-ссылка на изображение.</div>
-    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+    <div id="imageUrlHelp" class="form-text">
+        Вставьте прямую HTTPS-ссылку. В Pinterest нажмите правой кнопкой на картинку
+        и выберите «Копировать адрес изображения». Обычно такой адрес начинается с https://i.pinimg.com/.
+    </div>
+    <span asp-validation-for="ImageUrl" class="text-danger-emphasis"></span>
 </div>
 
 <div class="d-flex flex-wrap gap-2">
