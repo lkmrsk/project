@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using AnimeShop.Data;
+using AnimeShop.Data.Development;
 using AnimeShop.Models;
 using AnimeShop.Services;
 using AnimeShop.Services.Interfaces;
@@ -7,7 +8,9 @@ using AnimeShop.Repositories;
 using AnimeShop.Repositories.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
-var builder = WebApplication.CreateBuilder(args);
+const string seedCommand = "--seed-dev-accounts";
+bool seedDevelopmentAccounts = args.Contains(seedCommand, StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args.Where(arg => arg != seedCommand).ToArray());
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -28,6 +31,12 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IEmailSender, SmtpEmailSender>();
 
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+builder.Services.AddScoped<IAnimeSeriesRepository, AnimeSeriesRepository>();
+builder.Services.AddScoped<IAnimeSeriesService, AnimeSeriesService>();
+
 builder.Services.AddDataProtection();
 
 builder.Services.AddDistributedMemoryCache();
@@ -44,6 +53,16 @@ builder.Services.AddSession(options =>
 
 
 var app = builder.Build();
+
+if (seedDevelopmentAccounts)
+{
+    await using var seedApp = app;
+    if (!seedApp.Environment.IsDevelopment())
+        throw new InvalidOperationException("Тестовые аккаунты можно создать только в окружении Development.");
+
+    await DevelopmentAccountSeeder.RunAsync(seedApp.Services, seedApp.Configuration);
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

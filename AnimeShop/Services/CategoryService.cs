@@ -1,4 +1,4 @@
-﻿
+
 using AnimeShop.Models;
 using AnimeShop.Repositories.Interfaces;
 using AnimeShop.Services.Interfaces;
@@ -18,13 +18,11 @@ public class CategoryService : ICategoryService
         _userService = userService;
     }
 
+    public Task<bool> CanManageAsync(int? userId) => _userService.IsAdminAsync(userId);
+
     private async Task EnsureAdminAsync(int userId)
     {
-        var user = await _userService.GetByIdAsync(userId);
-
-        if (user == null ||
-            !user.IsActive ||
-            user.Role?.Name != "Admin")
+        if (!await CanManageAsync(userId))
         {
             throw new UnauthorizedAccessException(
                 "Только администратор может управлять категориями.");
@@ -82,12 +80,6 @@ public class CategoryService : ICategoryService
             ? null
             : description.Trim();
 
-        if (await _categoryRepository.NameExistsAsync(name))
-        {
-            throw new InvalidOperationException(
-                "Категория с таким названием уже существует.");
-        }
-
         var category = new Category
         {
             Name = name,
@@ -122,12 +114,6 @@ public class CategoryService : ICategoryService
             ? null
             : description.Trim();
 
-        if (await _categoryRepository.NameExistsAsync(name, id))
-        {
-            throw new InvalidOperationException(
-                "Категория с таким названием уже существует.");
-        }
-
         category.Name = name;
         category.Description = description;
 
@@ -150,7 +136,7 @@ public class CategoryService : ICategoryService
 
         if (await _categoryRepository.HasProductsAsync(id))
         {
-            throw new InvalidOperationException(
+            throw new CategoryConflictException(
                 "Нельзя удалить категорию, в которой есть товары.");
         }
 

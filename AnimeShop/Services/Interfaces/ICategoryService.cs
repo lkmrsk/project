@@ -1,10 +1,12 @@
-﻿
+
 using AnimeShop.Models;
 
 namespace AnimeShop.Services.Interfaces;
 
 public interface ICategoryService
 {
+    Task<bool> CanManageAsync(int? userId);
+
     Task<List<Category>> GetAllAsync();
 
     Task<Category?> GetByIdAsync(int id);

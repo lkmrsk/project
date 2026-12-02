@@ -1,0 +1,21 @@
+@model AnimeShop.ViewModels.AnimeSeriesViewModel
+
+@{
+    ViewData["Title"] = "Добавление аниме-сериала";
+}
+
+<div class="container py-4">
+    <div class="card col-lg-8 mx-auto">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-4">Добавление аниме-сериала</h1>
+            <form asp-action="Create" method="post">
+                <partial name="_AnimeSeriesFields" model="Model" />
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

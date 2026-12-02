@@ -1,8 +1,9 @@
-﻿
+
 using AnimeShop.Data;
 using AnimeShop.Models;
 using AnimeShop.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace AnimeShop.Repositories;
 
@@ -33,13 +34,12 @@ public class CategoryRepository : ICategoryRepository
         string name,
         int? excludeId = null)
     {
-        string normalizedName = name.Trim().ToLower();
+        string pattern = name.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
 
         return await _context.Categories
             .AnyAsync(c =>
-                c.Name.ToLower() == normalizedName &&
-                (!excludeId.HasValue ||
-                 c.Id != excludeId.Value));
+                EF.Functions.ILike(c.Name, pattern, "!") &&
+                (!excludeId.HasValue || c.Id != excludeId.Value));
     }
 
     public async Task<bool> HasProductsAsync(int categoryId)
@@ -48,20 +48,76 @@ public class CategoryRepository : ICategoryRepository
             .AnyAsync(p => p.CategoryId == categoryId);
     }
 
-    public async Task AddAsync(Category category)
+    public Task AddAsync(Category category)
     {
-        await _context.Categories.AddAsync(category);
-        await _context.SaveChangesAsync();
+        return SaveAsync(category, isNew: true);
     }
 
-    public async Task UpdateAsync(Category category)
+    public Task UpdateAsync(Category category)
     {
-        await _context.SaveChangesAsync();
+        return SaveAsync(category, isNew: false);
+    }
+
+    private async Task SaveAsync(Category category, bool isNew)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        // Сериализуем запись категорий перед проверкой имени без учёта регистра.
+        await _context.Database.ExecuteSqlRawAsync(
+            """LOCK TABLE "Categories" IN SHARE ROW EXCLUSIVE MODE""");
+
+        if (await NameExistsAsync(category.Name, isNew ? null : category.Id))
+        {
+            throw new CategoryConflictException(
+                "Категория с таким названием уже существует.");
+        }
+
+        if (isNew)
+        {
+            _context.Categories.Add(category);
+        }
+        else
+        {
+            var entry = _context.Entry(category);
+            entry.Property(c => c.Name).IsModified = true;
+            entry.Property(c => c.Description).IsModified = true;
+        }
+
+        try
+        {
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new KeyNotFoundException("Категория не найдена.", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Categories_Name" })
+        {
+            throw new CategoryConflictException(
+                "Категория с таким названием уже существует.", ex);
+        }
     }
 
     public async Task DeleteAsync(Category category)
     {
         _context.Categories.Remove(category);
-        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new KeyNotFoundException("Категория не найдена.", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.ForeignKeyViolation,
+              ConstraintName: "FK_Products_Categories_CategoryId" })
+        {
+            throw new CategoryConflictException(
+                "Нельзя удалить категорию, в которой есть товары.", ex);
+        }
     }
 }

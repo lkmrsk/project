@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 using AnimeShop.Models;
 using AnimeShop.Repositories.Interfaces;
 using AnimeShop.Services.Interfaces;
@@ -31,7 +31,7 @@ public class UserService : IUserService
             .ToTimeLimitedDataProtector();
     }
 
-    private static void ValidatePassword(string password)
+    internal static void ValidatePassword(string password)
     {
         if (string.IsNullOrEmpty(password) ||
             !Regex.IsMatch(
@@ -148,6 +148,15 @@ public class UserService : IUserService
             return null;
 
         return await _userRepository.GetByIdAsync(id);
+    }
+
+    public async Task<bool> IsAdminAsync(int? userId)
+    {
+        if (userId is not int id)
+            return false;
+
+        var user = await GetByIdAsync(id);
+        return user is { IsActive: true, Role.Name: "Admin" };
     }
 
     public async Task RequestPasswordResetAsync(

@@ -100,6 +100,9 @@ public class AnimeShopContext : DbContext
             entity.Property(a => a.Title)
                 .IsRequired()
                 .HasMaxLength(200);
+
+            entity.Property(a => a.ImageUrl)
+                .HasMaxLength(Models.AnimeSeries.ImageUrlMaxLength);
         });
 
         // PRODUCT

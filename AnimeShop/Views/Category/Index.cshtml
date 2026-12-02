@@ -1,0 +1,63 @@
+@model List<Category>
+
+@{
+    ViewData["Title"] = "Категории";
+    var canManage = ViewData["CanManage"] is true;
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="mb-0">Категории</h1>
+        @if (canManage)
+        {
+            <a asp-action="Create" class="btn btn-primary">Создать категорию</a>
+        }
+    </div>
+
+    @if (TempData["Success"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-body-secondary">Категорий пока нет.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Название</th>
+                        <th scope="col">Описание</th>
+                        @if (canManage)
+                        {
+                            <th scope="col">Действия</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        <tr>
+                            <th scope="row" class="text-break">@category.Name</th>
+                            <td class="text-break">@(category.Description ?? "—")</td>
+                            @if (canManage)
+                            {
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-action="Edit" asp-route-id="@category.Id"
+                                           class="btn btn-sm btn-outline-primary">Изменить</a>
+                                        <a asp-action="Delete" asp-route-id="@category.Id"
+                                           class="btn btn-sm btn-outline-danger">Удалить</a>
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,4 +1,4 @@
-﻿using AnimeShop.Models;
+using AnimeShop.Models;
 
 namespace AnimeShop.Services.Interfaces;
 
@@ -15,6 +15,8 @@ public interface IUserService
         string password);
 
     Task<User?> GetByIdAsync(int id);
+
+    Task<bool> IsAdminAsync(int? userId);
 
     Task RequestPasswordResetAsync(
         string email,

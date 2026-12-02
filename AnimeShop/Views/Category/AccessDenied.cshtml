@@ -1,0 +1,29 @@
+@model bool
+
+@{
+    ViewData["Title"] = "Доступ ограничен";
+}
+
+<div class="container py-4">
+    <h1 class="h3">Управление категориями</h1>
+    @if (Model)
+    {
+        <p>Создавать, редактировать и удалять категории может только администратор.</p>
+    }
+    else
+    {
+        <p>Войдите в аккаунт администратора, чтобы управлять категориями.</p>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+        @if (!Model)
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Войти</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-primary">Проверить роль в профиле</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">К списку категорий</a>
+    </div>
+</div>
